@@ -1,0 +1,117 @@
+## enable or disable automatic sync
+auto_sync = false
+
+## enable or disable automatic update checks
+update_check = false
+
+## which search mode to use for interactive search
+## possible values: prefix, fulltext, fuzzy, daemon-fuzzy
+search_mode = "daemon-fuzzy"
+
+## the maximum number of lines the interface should take up
+## set it to 0 to always go full screen
+inline_height = 0
+
+## characters that count as a part of a word
+word_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+
+## prevent commands matching any of these regexes from being written to history.
+## Note that these regular expressions are unanchored, i.e. if they don't start
+## with ^ or end with $, they'll match anywhere in the command.
+## For details on the supported regular expression syntax, see
+## https://docs.rs/regex/latest/regex/#syntax
+history_filter = [
+  "^\\s+",
+]
+
+## Configure whether or not to show the help row, which includes the current Atuin
+## version (and whether an update is available), a keymap hint, and the total
+## amount of commands in your history.
+show_help = false
+
+## Configure whether or not to show tabs for search and inspect
+show_tabs = false
+
+## Show a short, hand-written note in search after an upgrade that has one. It never takes
+## a keypress: it closes on your first input, which search handles as usual.
+show_whats_new = false
+
+## If enabled, upon hitting enter Atuin will immediately execute the command,
+## whereas tab will put the command in the prompt for editing.
+## If set to false, both enter and tab will place the command in the prompt for editing.
+## This applies for new installs. Old installs will keep the old behaviour unless configured otherwise.
+enter_accept = true
+
+## Defaults to false. If enabled, when triggered after &&, || or |, Atuin will complete commands to chain rather than replace the current line.
+command_chaining = true
+
+## Set this to true and Atuin will minimize motion in the UI - timers will not update live, etc.
+## Alternatively, set env NO_MOTION=true
+prefers_reduced_motion = true
+
+## Defaults to true. Configures whether to store commands that failed (those with non-zero exit status) or not.
+store_failed = true
+
+[daemon]
+## Enables using the daemon to sync.
+enabled = true
+
+## Automatically start and manage the daemon when needed.
+## Not compatible with `systemd_socket = true`.
+autostart = true
+
+[threads]
+## Threads are your AI coding agents' sessions (Claude Code, Codex, opencode and Pi),
+## captured by the daemon so you can search and resume them, here or on another machine.
+## These were `ai.capture_sessions`, `ai.capture_tools` and `[ai.sessions]`, which are
+## still read when not set here.
+
+## Capture threads into the encrypted record store, and sync them like your history.
+## `atuin setup --only --threads --daemon` turns this on, with the daemon it needs.
+enabled = true
+
+[ui]
+## Columns to display in the interactive search, from left to right.
+## The selection indicator (" > ") is always shown first implicitly.
+##
+## Each column can be specified as a simple string (uses default width)
+## or as an object with type, width, and expand:
+##   { type = "directory", width = 30, expand = true }
+##
+## Available column types (with default widths):
+##   duration  (5)  - Command execution duration (e.g., "123ms")
+##   time      (8)  - Relative time since execution (e.g., "59m ago")
+##   datetime  (16) - Absolute timestamp (e.g., "2025-01-22 14:35")
+##   directory (20) - Working directory (truncated if too long)
+##   host      (15) - Hostname where command was run
+##   user      (10) - Username
+##   exit      (3)  - Exit code (colored by success/failure)
+##   command   (*)  - The command itself (expands by default)
+##
+## The "expand" option (default: true for command, false for others) makes a
+## column fill remaining space. Only one column should have expand = true.
+##
+## Default:
+# columns = ["duration", "time", "command"]
+##
+## Examples:
+##
+## Minimal - more space for commands:
+# columns = ["duration", "command"]
+##
+## With wider directory column:
+# columns = ["duration", { type = "directory", width = 30 }, "command"]
+##
+## Show host for multi-machine sync users:
+# columns = ["duration", "time", "host", "command"]
+##
+## Show exit codes prominently:
+# columns = ["exit", "duration", "command"]
+##
+## Make directory expand instead of command:
+# columns = ["duration", "time", { type = "directory", expand = true }, { type = "command", expand = false }]
+columns = ["command"]
+
+## Syntax highlight commands in the search results, using the theme's colors.
+## Not available on all platforms (e.g. Windows).
+# syntax_highlight = true

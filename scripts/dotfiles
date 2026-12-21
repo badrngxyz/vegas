@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# Links files from repo's home to user's home
+#
+# Directories are not linked, the structure is simply mirrored
+
+set -euo pipefail
+IFS=$'\n\t'
+
+repo_home=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../home" && pwd)
+user_home=${HOME:?HOME must be set}
+
+while IFS= read -r -d '' file; do
+  relative=${file#"$repo_home"}
+  target="$user_home$relative"
+  mkdir -p -- "$(dirname -- "$target")"
+  ln -sfn -- "$file" "$target"
+done < <(find "$repo_home" \( -type f -o -type l \) -print0)

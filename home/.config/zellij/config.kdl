@@ -1,0 +1,229 @@
+// Keybindings come from a preset: a file in the "keybinds" folder next to this file, or one of
+// the presets built into Zellij ("default" and "unlock-first"). Print a built-in preset with
+// "zellij setup --dump-keybinds <name>".
+// "primary", "secondary" and "unlock" set the leader keys of presets that use them.
+// If a leader key is empty or two of them are equal, Zellij warns and uses the default preset.
+// Keybindings that come from a layout are shown in the settings screen but cannot be edited there.
+// Bindings inside the block are applied on top of the preset. To replace the preset
+// completely, add clear-defaults=true to the block.
+// For a single session, "zellij options --keybinds-preset <name>" (and --keybinds-primary,
+// --keybinds-secondary, --keybinds-unlock) choose a preset without changing this file.
+keybinds preset="default"
+
+// Plugin aliases - can be used to change the implementation of Zellij
+// changing these requires a restart to take effect
+// Built-in aliases cannot be deleted: this block can only add to or override them
+// (removing an override brings back the built-in one)
+plugins {
+    tab-bar location="zellij:bars" {
+        role "tab-bar"
+    }
+    status-bar location="zellij:bars" {
+        role "status-bar"
+    }
+    strider location="zellij:strider"
+    compact-bar location="zellij:bars" {
+        role "compact-bar"
+    }
+    session-manager location="zellij:session-manager"
+    welcome-screen location="zellij:session-manager" {
+        welcome_screen false
+    }
+    filepicker location="zellij:strider" {
+        cwd "/"
+    }
+    configuration location="zellij:configuration"
+    plugin-manager location="zellij:plugin-manager"
+    about location="zellij:about"
+    context-menu location="zellij:context-menu"
+    prompt location="zellij:prompt"
+}
+
+// Plugins to load in the background when a new session starts
+// (Requires restart)
+load_plugins {
+    "zellij:bars" {
+        role "link"
+    }
+    // "file:/path/to/my-plugin.wasm"
+    // "https://example.com/my-plugin.wasm"
+}
+
+// Right-click menu items, per clicked target: "pane", "tab", "bar" (tab bar or status bar background)
+// "common" items are added to the end of every menu
+// Actions ending in "ByPaneId"/"ById"/"ByTabId" apply to the clicked pane or tab when no id is given
+// Add clear-defaults=true to the block or to a section to replace the default items
+// Without clear-defaults, a section changes the default items:
+//   item "Label" { ... }                     replaces the item with that label, or adds it at the end
+//   item "Label" after="Other" { ... }       places the item after "Other" (before="Other" places it before)
+//   separator after="Other"                  adds a separator after (or before=) "Other"
+//   remove "Label"                           removes the item with that label
+// Unknown labels are ignored by remove and place the item at the end with after/before
+// An empty "context_menu clear-defaults=true {}" leaves the menu empty, so it never opens,
+// but right clicks are still taken by Zellij; use "context_menu_enabled false" to turn the menu off
+context_menu {
+    pane {
+        item "Paste" { PasteFromClipboardByPaneId; }
+        separator
+        item "New pane" { NewPane; }
+        item "New floating pane" { NewFloatingPane; }
+        separator
+        item "Rename pane…" { StartRenamePaneByPaneId; }
+        item "Fullscreen" toggled_label="Exit fullscreen" { ToggleFocusFullscreenByPaneId; }
+        item "Make floating" toggled_label="Make tiled" { TogglePaneEmbedOrFloatingByPaneId; }
+        item "Show titles in a row" toggled_label="Show titles in a column" { ToggleStackListOrientationByPaneId; }
+        separator
+        item "Watch pane" toggled_label="Stop watching" { WatchPaneByPaneId; }
+        item "Mute pane" toggled_label="Unmute pane" { MutePaneByPaneId; }
+        separator
+        item "Close pane" { CloseFocusByPaneId; }
+    }
+    tab {
+        item "New tab" { NewTab; }
+        item "Rename tab…" { StartRenameTabByTabId; }
+        item "Move left" { MoveTabByTabId "left"; }
+        item "Move right" { MoveTabByTabId "right"; }
+        item "Move to start" { MoveTabToPosition "start"; }
+        item "Move to end" { MoveTabToPosition "end"; }
+        item "Mute tab" toggled_label="Unmute tab" { MuteTabByTabId; }
+        separator
+        item "Close tab" { CloseTabById; }
+    }
+    bar {
+        item "New tab" { NewTab; }
+        separator
+        item "Rename session…" { SwitchToMode "RenameSession"; SessionNameInput 0; }
+        item "Back to {}" { ToggleSession; }
+        item "Session manager…" {
+            LaunchOrFocusPlugin "session-manager" {
+                floating true
+                move_to_focused_tab true
+            }
+        }
+        item "Open in a Zellij terminal" { OpenSessionInTerminal; }
+        separator
+        item "Hide {}" { HideBarByPaneId; }
+        item "Hide all bars" { HideBars; }
+        separator
+        item "Detach" { Detach; }
+    }
+    common {
+        item "Show bars" { ShowBars; }
+        item "Settings…" {
+            LaunchOrFocusPlugin "configuration" {
+                floating true
+                move_to_focused_tab true
+            }
+        }
+    }
+}
+
+// The name of the session to create when Zellij starts
+// (Requires restart)
+session_name "shell"
+
+// Attach to the session named in session_name if it already exists, instead of
+// failing to start
+// (Requires restart)
+attach_to_session true
+
+// Bars a new session starts with hidden: "none" (Default), "all", or bar names
+// separated by commas, eg. "tab-bar,status-bar". Hidden bars come back with the
+// "Show bars" right-click menu item or the ToggleBars action. A ToggleBars
+// action without bar names hides every bar the next time it hides; to toggle
+// only the bars set here, name them, eg. ToggleBars "status-bar".
+//
+bars_hidden_on_start "status-bar"
+
+//  Send a request for a simplified ui (without arrow fonts) to plugins
+//  Options:
+//    - true
+//    - false (Default)
+//
+simplified_ui true
+
+// Toggle between having pane frames around the panes
+// Options:
+//   - true (default)
+//   - false
+pane_frames false
+
+// Set the pane frame style when pane_frames is enabled
+// Options:
+//   - titles (default - draw a title above each pane)
+//   - full (draw a full frame around each pane)
+//   - none (equivalent to pane_frames false)
+pane_frame_style "none"
+
+// Configure the look of the pane frame borders
+ui {
+    pane_frames {
+        // hide the session name that is shown in the frame of the focused pane
+        hide_session_name true
+    }
+}
+
+// Whether to show release notes on first version run
+// (Requires restart)
+show_release_notes false
+
+// Whether to offer the desktop integration setup screen when a new session starts
+// (Requires restart)
+show_setup_screen false
+
+// Whether to show a startup tip when a new session starts
+// (Requires restart)
+show_startup_tips false
+
+// Whether to show the other sessions indicator in the tab bar and compact bar
+session_indicator false
+
+// Settings for the web client (font, font_size, cursor_blink, cursor_style, ...)
+// (Requires restart)
+web_client {
+    // Font family the browser draws the terminal with
+    font "monospace"
+
+    // Font size in pixels
+    font_size 14
+}
+
+// Options for the Zellij terminal (`zellij terminal`). Every key is optional;
+// with the whole section absent the terminal behaves exactly as it does with no
+// configuration at all.
+terminal {
+     // Font family to render with, resolved through the system's font
+     // configuration. An unresolvable family falls back to the built-in font.
+     font "Monaspace Argon"
+
+     // Font size in points, as other terminals measure it
+     font_size 14
+
+     // Whether the font's ligatures are formed, so that sequences like -> or
+     // != are drawn as one shape.
+     ligatures false
+
+     // Empty space around the text, in pixels, scaled with the display but
+     // not with zoom. `padding` sets every side; padding_top, padding_right,
+     // padding_bottom and padding_left override one side each.
+     // padding 0
+     padding_top 10
+     padding_right 10
+     padding_bottom 10
+     padding_left 10
+
+     // Whether the pixels left over when the window is not a whole number of
+     // cells are shared evenly on all sides instead of all going to the
+     // right and bottom edges.
+     padding_balance true
+
+     // Whether the window has a titlebar and borders. When off, drag an edge
+     // of the window to resize it.
+     // (Requires restart)
+     window_decorations false
+
+     // Which Option key acts as Alt on macOS: "left" (the default), "right",
+     // "both" or "none". The other one keeps typing characters such as å or ˙.
+     // Ignored on other platforms.
+     macos_option_as_alt "left"
+}

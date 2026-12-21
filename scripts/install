@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#
+# Install all software for the user
+#
+
+set -euo pipefail
+IFS=$'\n\t'
+
+sudo pacman -S atuin zellij yazi kakoune
