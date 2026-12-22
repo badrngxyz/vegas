@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#
+# Copies files from repo's system to machine's system
+#
+
+set -euo pipefail
+IFS=$'\n\t'
+
+repo_system=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../system" && pwd)
+machine_system=""
+
+while IFS= read -r -d '' file; do
+  relative=${file#"$repo_system"}
+  target="$machine_system$relative"
+  mkdir -p -- "$(dirname -- "$target")"
+  cp "$file" "$target"
+done < <(find "$repo_system" \( -type f -o -type l \) -print0)

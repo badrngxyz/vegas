@@ -15,3 +15,7 @@ add-highlighter global/ number-lines -hlcursor -relative
 
 # Highlight trailing whitespace
 add-highlighter global/ regex \h+$ 0:Error
+
+# Clipboard management mappings
+map -docstring "yank the selection into the clipboard" global normal y "<a-|> wl-copy<ret>"
+map -docstring "paste the clipboard" global normal p "<a-!> wl-paste<ret>"

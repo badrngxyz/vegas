@@ -1,0 +1,8 @@
+[font]
+normal = { family = "Monaspace Argon" }
+size = 14
+
+[window]
+padding = { x = 10, y = 10 }
+dynamic_padding = true
+decorations = "Full"

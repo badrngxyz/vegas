@@ -6,4 +6,41 @@
 set -euo pipefail
 IFS=$'\n\t'
 
+# ###
+# Shell applications {{{
+# ###
+
 sudo pacman -S atuin zellij yazi kakoune
+
+# }}}
+
+# ###
+# Desktop applications {{{
+# ###
+
+# Window manager, shell, and greeter
+sudo pacman -S hyprland noctalia noctalia-greeter
+sudo systemctl enable greetd
+
+# Visual libraries
+sudo pacman -S qt5-wayland qt6-wayland
+
+# XDG portal for integrations
+sudo pacman -S xdg-desktop-portal-hyprland
+
+# Audio managers
+sudo pacman -S pipewire wireplumber
+
+# Keychain and security agent
+sudo pacman -S kwallet hyprpolkitagent
+
+# Keyboard layout manager
+sudo pacman -S fcitx
+
+# Clipboard CLI
+sudo pacman -S wl-clipboard
+
+# Applications
+sudo pacman -S alacritty luciole
+
+# }}}
