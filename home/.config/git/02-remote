@@ -1,0 +1,12 @@
+[core]
+	sshCommand = "~/.local/bin/git-ssh"
+[alias]
+	please = push --force-with-lease
+[pull]
+	rebase = true
+[push]
+	default = simple
+	useForceIfIncludes = true
+	autoSetupRemote = true
+[fetch]
+	prune = true

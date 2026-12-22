@@ -1,0 +1,4 @@
+[include]
+	path = "01-commit"
+	path = "02-remote"
+	path = "99-local"
